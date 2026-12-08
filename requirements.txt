@@ -4,6 +4,7 @@
 Pillow
 numpy
 scikit-image
+opencv-python
 
 # Clasificación a partir de características extraídas de las imágenes
 scikit-learn

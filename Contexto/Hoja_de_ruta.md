@@ -9,9 +9,12 @@ La zona resaltada del esquema marca el punto de partida. En esta práctica la se
 ## 1. Inspeccionar el entrenamiento y extraer características
 
 - Revisar positivos y negativos de entrenamiento para entender cómo afectan el giro, el desplazamiento, el recorte, la exposición y el ruido. Usar el identificador solo para asociar cada imagen con su etiqueta.
-- Construir una primera representación con píxeles normalizados y reducidos de resolución para tener una referencia experimental.
-- Probar una representación geométrica. Detectar puntos brillantes, estimar sus centros y resumir la distribución de distancias entre pares y ángulos entre tríos. Las distancias normalizadas y los ángulos pueden ayudar a reconocer el patrón con giros y cambios de escala. El recorte puede eliminar estrellas, así que conviene probar descriptores que admitan un número variable de puntos.
-- Comparar la aportación del escalado, la selección de variables y PCA según la representación. Si ensayamos aumento de datos, aplicarlo solo dentro de la parte de entrenamiento de cada partición. Evitar recortes o desplazamientos que puedan sacar estrellas del encuadre y cambiar la etiqueta.
+1. **Detectar estrellas.** En imágenes de entrenamiento, estimar el fondo, probar un suavizado ligero y localizar máximos locales brillantes con una separación mínima. Superponer las detecciones a las imágenes para comprobar qué estrellas débiles se pierden y cuántos puntos de ruido entran. Conservar los centros y el brillo relativo de los puntos detectados.
+2. **Describir la geometría.** Calcular distancias entre pares de centros y representar su distribución con histogramas normalizados. Añadir descriptores de triángulos, por ejemplo los cocientes entre los lados ordenados, para conservar información de la forma. Estos descriptores permiten comparar imágenes con un número variable de estrellas visibles y son insensibles a giros y traslaciones de los puntos que permanecen en la imagen. Si se detectan menos de dos o tres estrellas, usar el histograma vacío correspondiente y conservar el número de detecciones como característica.
+3. **Medir cuánto aporta cada representación.** Usar una SVM RBF y las mismas particiones estratificadas para comparar píxeles normalizados a resolución reducida, distancias entre pares y distancias más descriptores de triángulos. Registrar exactitud equilibrada y revisar los errores en positivos con pocas estrellas visibles.
+4. **Dejar PCA como prueba opcional.** Empezar con los descriptores geométricos sin PCA. Si una representación queda muy amplia o redundante, comparar con y sin PCA dentro del `Pipeline`. En píxeles, PCA conserva las direcciones de mayor varianza, que pueden reflejar el brillo o la posición de las estrellas. Su aportación se decidirá por validación.
+
+Si ensayamos aumento de datos, aplicarlo solo a la parte de entrenamiento de cada partición y usar transformaciones que conserven la etiqueta.
 
 Cuadernos para esta fase: `01_extraccion_caracteristicas.ipynb`, `02_seleccion_filtrado.ipynb`, `03_PCA.ipynb` y `05_pipeline_datos.ipynb`.
 
